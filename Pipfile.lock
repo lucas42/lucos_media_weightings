@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "6f0453138ca107f1a34e8e3e7e0edf75eafa99421e60b6a22a31a6ab865c9f96"
+            "sha256": "bf5eccdfb8fd63a498fdb8249f4824ae7a1692c0078f4f9339c3c28d14e41d55"
         },
         "pipfile-spec": 6,
         "requires": {},
@@ -205,27 +205,26 @@
                 "sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed",
                 "sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
             ],
-            "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==3.22"
         },
         "lucos-loganne-pythonclient": {
             "hashes": [
-                "sha256:b21e59b66d8710ac8b508817b95cacd1e0d5068e1f414646aeb923f71911d03a",
-                "sha256:c7a95d5651ad54abea4b7116c247d81c57ebb5f85ebdcf18150fc3201dbe01e9"
+                "sha256:d134177fd7b4ecc838eb804ce825e7b3a06f0598acfc31e5c47517003ac94654",
+                "sha256:e8cc8c51e3fd2eedd2f80ba7a8b07a9f69214ef8ab17f5560d5e8a80e1f8c43e"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.8'",
-            "version": "==2.0.24"
+            "version": "==2.0.25"
         },
         "lucos-schedule-tracker-pythonclient": {
             "hashes": [
-                "sha256:5f5398f77934141d13d1e55d49b2754e03a65d2d72498244e589b3497a46d218",
-                "sha256:ecf4e48d9aafd1ab3b5af5ea48103acbbc5fc197a135988717a4e77067f07c44"
+                "sha256:2e808088158dc17ab4050c08936de3214d1d023153b60c9c34786d14bc4c680c",
+                "sha256:baca5fe7562fd86675b8fe455a06eededae1672950a132d1e62c677f62b27fae"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.8'",
-            "version": "==2.0.26"
+            "version": "==2.0.27"
         },
         "requests": {
             "hashes": [
@@ -238,11 +237,11 @@
         },
         "urllib3": {
             "hashes": [
-                "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
-                "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
+                "sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435",
+                "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.8.0"
+            "version": "==2.8.1"
         },
         "waitress": {
             "hashes": [
