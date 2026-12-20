@@ -7,3 +7,4 @@ pipenv run python3 test_auth.py
 pipenv run python3 test_webhook.py
 pipenv run python3 test_media_api.py
 pipenv run python3 test_all_tracks.py
+pipenv run python3 test_festival_compare.py

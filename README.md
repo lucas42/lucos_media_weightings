@@ -48,6 +48,19 @@ All test files live in `src/`:
 | `test_auth.py` | Authentication middleware in `server.py` |
 | `test_webhook.py` | Webhook handler in `server.py` |
 | `test_media_api.py` | SSRF guard and redirect handling in `media_api.py` |
+| `test_festival_compare.py` | Bucketing logic in `festival_compare.py` |
+
+## Comparing festival collections with tags
+
+`compare-festivals.py` is a read-only report comparing the `christmas`/`halloween` collections (and any extras) with tracks tagged `about`/`associatedWith` the matching eolas festival. It never writes a weighting or tag, and prints track ids and counts only (no titles or paths).
+
+Dev can't reach a media API, so run it in production, where the container holds a read key:
+
+```
+docker exec lucos_media_weightings pipenv run python -u /home/jobrunner/compare-festivals.py [slug=festival_uri ...]
+```
+
+`christmas` (festival/1) and `halloween` (festival/2) are built in; add others as arguments, e.g. `eurovision=https://eolas.l42.eu/metadata/festival/{id}/`.
 
 ## Dependencies
 
