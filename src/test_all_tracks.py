@@ -40,7 +40,7 @@ for mod_name in _STUB_MOD_NAMES:
     stub = types.ModuleType(mod_name)
     stub.getAllTracks = lambda: []           # no tracks — skip the main loop
     stub.updateWeighting = lambda track, **kw: "Weighting stayed the same"
-    stub.getCurrentItems = lambda: []
+    stub.getCurrentItems = lambda: ([], [])
     stub.updateLoganne = mock_update_loganne
     stub.updateScheduleTracker = mock_update_schedule_tracker
     stub.info = lambda *a: None
@@ -101,7 +101,7 @@ for mod_name in _STUB_MOD_NAMES_REAL:
     stub = types.ModuleType(mod_name)
     stub.getAllTracks = lambda: []
     stub.updateWeighting = lambda track, **kw: "Weighting stayed the same"
-    stub.getCurrentItems = lambda: []
+    stub.getCurrentItems = lambda: ([], [])
     stub.updateScheduleTracker = lambda **kw: None
     stub.info = lambda *a: None
     stub.error = lambda *a: None
@@ -135,7 +135,42 @@ test(
     any("source" in p["json"] for p in weightings_http),
 )
 
-total = 6
+# ---------------------------------------------------------------------------
+# Suite 3: time API failure aborts the run without writing any weighting
+# ---------------------------------------------------------------------------
+
+_update_calls = []
+_tracker_calls = []
+_FAIL_STUBS = ("media_api", "time_api", "schedule_tracker", "log_util")
+for mod_name in _FAIL_STUBS:
+    stub = types.ModuleType(mod_name)
+    stub.getAllTracks = lambda: [{"id": 1, "tags": {}, "collections": [], "url": "http://x"}]
+    stub.updateWeighting = lambda track, **kw: _update_calls.append(track)
+    def _boom():
+        raise Exception("time api down")
+    stub.getCurrentItems = _boom
+    stub.updateScheduleTracker = lambda **kw: _tracker_calls.append(kw)
+    stub.info = lambda *a: None
+    stub.error = lambda *a: None
+    sys.modules[mod_name] = stub
+
+_exited = False
+with mock.patch.object(_real_loganne.session, "post", side_effect=_fake_post):
+    spec3 = importlib.util.spec_from_file_location("all_tracks_fail", _script_path)
+    module3 = importlib.util.module_from_spec(spec3)
+    try:
+        spec3.loader.exec_module(module3)
+    except SystemExit:
+        _exited = True
+for mod_name in _FAIL_STUBS:
+    sys.modules.pop(mod_name, None)
+
+test("time API failure aborts the run (exits non-zero)", _exited)
+test("time API failure writes no weightings", len(_update_calls) == 0)
+test("time API failure is reported to the schedule tracker as a failure",
+     len(_tracker_calls) == 1 and _tracker_calls[0].get("success") is False)
+
+total = 9
 if failures > 0:
     print(f"\033[91m{failures} failures\033[0m in {total} tests.")
     sys.exit(1)

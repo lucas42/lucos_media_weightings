@@ -1,4 +1,5 @@
 #! /usr/local/bin/python3
+import sys
 from media_api import getAllTracks, updateWeighting
 from time_api import getCurrentItems
 from loganne import updateLoganne
@@ -15,18 +16,16 @@ updateLoganne(
 )
 info("Checking media library for weightings which have changed...")
 
-# Fetch current temporal items once for the entire run.
-# getCurrentItems can raise if the time API is unreachable. Don't fail
-# the whole run for that — degrade gracefully to an empty list (the
-# only consequence is that no current-event multipliers apply) and
-# carry on. The /_info time-api-reachable check is the right place to
-# surface a sustained outage.
+# Fetch current temporal items and seasonal festivals once for the entire run.
+# Weightings depend on lucos_time (out-of-season penalties), so if it's unreachable
+# abort rather than write degraded weightings for every track.
 try:
-	currentItems = getCurrentItems()
-	info(f"Fetched {len(currentItems)} current items from lucos_time")
+	currentItems, seasonalFestivals = getCurrentItems()
+	info(f"Fetched {len(currentItems)} current items and {len(seasonalFestivals)} seasonal festivals from lucos_time")
 except Exception as err:
-	error(f"Time API call failed; falling back to empty currentItems: {err}")
-	currentItems = []
+	error(f"Time API call failed; aborting run without updating any weightings: {err}")
+	updateScheduleTracker(success=False, message=f"Time API call failed: {err}", job_name="all-tracks")
+	sys.exit(1)
 
 # Iterate through every track in the media API and try updating its weighting.
 # Per-track errors are caught individually; a pagination-level failure (e.g. API
@@ -36,7 +35,7 @@ pagination_error = None
 try:
 	for track in getAllTracks():
 		try:
-			response = updateWeighting(track, currentItems=currentItems)
+			response = updateWeighting(track, currentItems=currentItems, seasonalFestivals=seasonalFestivals)
 			if response != "Weighting stayed the same":
 				info(track['url'] + " - "+  response)
 		except Exception as err:
