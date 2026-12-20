@@ -84,10 +84,11 @@ def getWeighting(track, currentDateTime, currentItems = None, seasonalFestivals 
 		best = {}
 		for item in currentItems:
 			uri = item['uri']
+			intensity = item.get('intensity', 1.0)
 			if uri in about_uris or uri in associated_uris:
-				m = 100
+				m = 100 ** intensity
 			elif uri in mentions_uris:
-				m = 20
+				m = 20 ** intensity
 			else:
 				continue
 			key = item.get('cluster', uri)

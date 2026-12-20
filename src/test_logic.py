@@ -570,6 +570,120 @@ testcases = [
 		'expected': 500.0,
 	},
 	{
+		'comment': "Intensity: associatedWith at intensity 0.5 gets 10x",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0.5},
+		],
+		'expected': 47.58129,
+	},
+	{
+		'comment': "Intensity: associatedWith at intensity 1 gets the full 100x",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 1},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Intensity: an item with no intensity key gets the full 100x",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Intensity: mentions at intensity 0.5 gets sqrt(20)x",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'mentions': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0.5},
+		],
+		'expected': 21.86805,
+	},
+	{
+		'comment': "Intensity: intensity 0 gives no boost (1x), not zero",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0},
+		],
+		'expected': 4.97508,
+	},
+	{
+		'comment': "Intensity: applied before the within-cluster max (0.5 festival + full month = 100x)",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0.5},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 1},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Intensity: within a cluster the highest scaled multiplier wins (0.5 and 0.5 = 10x)",
+		'payload': {
+			'url': "http://example.com/intensity.mp3",
+			'tags': {
+				'title': [{'name': 'Intensity Song'}],
+				'rating': [{'name': '5'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0.5},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/', 'intensity': 0.5},
+		],
+		'expected': 47.58129,
+	},
+	{
 		'comment': "About takes priority over mentions for the same current item",
 		'payload': {
 			'url': "http://example.com/about-and-mentions.mp3",
