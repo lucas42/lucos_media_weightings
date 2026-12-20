@@ -144,7 +144,7 @@ testcases = [
 		'expected': 255.75507,
 	},
 	{
-		'comment': "Eurovision music is more likely during the Eurovision Song Contest",
+		'comment': "The eurovision collection has no effect on weighting",
 		'payload': {
 			'url': "http://example.com/cheese.mp3",
 			'tags': {
@@ -157,8 +157,7 @@ testcases = [
 				},
 			],
 		},
-		'isEurovision': True,
-		'expected': 581.55091,
+		'expected': 9.15415,
 	},
 	{
 		'comment': "New music added in the past 2 weeks is more likely",
@@ -608,14 +607,12 @@ for case in testcases:
 			failures += 1
 		continue
 
-	if "isEurovision" not in case:
-		case["isEurovision"] = False
 	if "datetime" not in case:
 		case["datetime"] = "2000-01-01T17:00"
 	currentDateTime = datetime.datetime.fromisoformat(case['datetime']).replace(tzinfo=datetime.timezone.utc)
 
 	currentItems = case.get('currentItems', None)
-	actual = getWeighting(case['payload'], currentDateTime, isEurovision = case['isEurovision'], currentItems = currentItems)
+	actual = getWeighting(case['payload'], currentDateTime, currentItems = currentItems)
 	if (round(actual, 5) != round(case['expected'], 5)): # round to avoid irrelevant floating point nonsense
 		print("\033[91mFailed\033[0m \"" + case['comment'] + "\".  Returned \033[91m" + str(actual) + "\033[0m, expected " + str(case['expected']))
 		failures += 1

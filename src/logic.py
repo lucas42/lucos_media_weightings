@@ -34,7 +34,7 @@ def _parse_rfc3339(value):
 		dt = dt.replace(tzinfo=datetime.timezone.utc)
 	return dt
 
-def getWeighting(track, currentDateTime, isEurovision = False, currentItems = None):
+def getWeighting(track, currentDateTime, currentItems = None):
 	collection_slugs = list(map(lambda collection: collection['slug'], track['collections']))
 
 	weighting = 5
@@ -58,10 +58,6 @@ def getWeighting(track, currentDateTime, isEurovision = False, currentItems = No
 	if 'halloween' in collection_slugs:
 		if isHalloween:
 			multiplier *= 50
-
-	if 'eurovision' in collection_slugs:
-		if isEurovision:
-			multiplier *= 100
 
 	is_new_track = False
 	if 'added' in track['tags']:
