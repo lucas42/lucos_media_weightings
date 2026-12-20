@@ -451,6 +451,125 @@ testcases = [
 		'expected': 90.63462,
 	},
 	{
+		'comment': "Cluster composition: about Sunday + about December (different clusters) multiply to 10000x",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'about': [{'name': 'Sunday', 'uri': 'https://eolas.l42.eu/metadata/dayofweek/7/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/dayofweek/7/', 'name': 'Sunday', 'type': 'DayOfWeek', 'cluster': 'https://eolas.l42.eu/metadata/dayofweek/7/'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 500.0,
+	},
+	{
+		'comment': "Cluster composition: about December only (Tuesday) is 100x",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'about': [{'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Cluster composition: about Christmas + about December (same cluster) is 100x, not 10000x",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'about': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Cluster composition: mentions Christmas + mentions December (same cluster) is 20x",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'mentions': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 90.63462,
+	},
+	{
+		'comment': "Cluster composition: about + mentions in the same cluster takes the strongest (100x)",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'about': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+				'mentions': [{'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 316.06028,
+	},
+	{
+		'comment': "Cluster composition: about Christmas (base 3.7) is 100x",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '3.7'}],
+				'about': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month', 'cluster': 'https://eolas.l42.eu/metadata/month/12/'},
+		],
+		'expected': 233.88461,
+	},
+	{
+		'comment': "Cluster composition: items without a cluster are independent (product, as before)",
+		'payload': {
+			'url': "http://example.com/cluster.mp3",
+			'tags': {
+				'title': [{'name': 'Cluster Song'}],
+				'rating': [{'name': '5'}],
+				'about': [{'name': 'Christmas', 'uri': 'https://eolas.l42.eu/metadata/festival/42/'}, {'name': 'December', 'uri': 'https://eolas.l42.eu/metadata/month/12/'}],
+			},
+			'collections': [],
+		},
+		'currentItems': [
+			{'uri': 'https://eolas.l42.eu/metadata/festival/42/', 'name': 'Christmas', 'type': 'Festival'},
+			{'uri': 'https://eolas.l42.eu/metadata/month/12/', 'name': 'December', 'type': 'Month'},
+		],
+		'expected': 500.0,
+	},
+	{
 		'comment': "About takes priority over mentions for the same current item",
 		'payload': {
 			'url': "http://example.com/about-and-mentions.mp3",
