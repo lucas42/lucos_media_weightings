@@ -103,23 +103,19 @@ def fetchTrack(url, timeout=30):
 	response.raise_for_status()
 	return response.json()
 
-def updateWeighting(track, currentItems=None):
+def updateWeighting(track, currentItems=None, seasonalFestivals=None):
 	if ('weighting' in track):
 		oldweighting = track['weighting']
 	else:
 		oldweighting = "Not set"
 	if currentItems is None:
-		# getCurrentItems can raise if the time API is unreachable. We don't
-		# want a transient time-API blip to fail an entire webhook call —
-		# the only consequence of an empty currentItems is that the
-		# current-event multipliers won't apply for this track. Log a
-		# warning and continue.
+		# Out-of-season penalties depend on lucos_time, so without it a weighting would be wrong.
+		# Raise (writing nothing) so callers record a failure; the nightly run recomputes it.
 		try:
-			currentItems = getCurrentItems()
+			currentItems, seasonalFestivals = getCurrentItems()
 		except Exception as err:
-			error(f"Time API call failed; falling back to empty currentItems: {err}")
-			currentItems = []
-	weighting = getWeighting(track, datetime.now(timezone.utc), currentItems=currentItems)
+			raise RuntimeError(f"Time API unavailable; weighting for track {getTrackId(track)} not updated: {err}") from err
+	weighting = getWeighting(track, datetime.now(timezone.utc), currentItems=currentItems, seasonalFestivals=seasonalFestivals)
 	if (oldweighting != weighting):
 		debug(json.dumps(track, indent=2))
 		result = requests.put(apiurl+"/v3/tracks/"+str(getTrackId(track))+"/weighting", data=str(weighting), allow_redirects=False, headers={"Authorization":"Bearer "+apiKey}, timeout=30)

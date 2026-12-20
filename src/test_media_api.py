@@ -201,10 +201,31 @@ with mock.patch.object(media_api, 'requests') as mock_requests:
 		raised = True
 	test("second redirect from API raises ValueError (multi-hop bypass prevented)", raised)
 
+# --- updateWeighting: time API failure writes nothing; success passes seasonalFestivals through ---
+fake_track = {"id": 7, "weighting": 5, "tags": {}, "collections": []}
+with mock.patch.object(media_api, 'getCurrentItems', side_effect=Exception("time api down")), \
+     mock.patch.object(media_api, 'requests') as mock_requests, \
+     mock.patch.object(media_api, 'getWeighting') as mock_get_weighting:
+	raised = False
+	try:
+		media_api.updateWeighting(fake_track)
+	except RuntimeError as err:
+		raised = "not updated" in str(err)
+	test("updateWeighting does not write when the time API fails", not mock_requests.put.called)
+	test("updateWeighting does not compute a weighting when the time API fails", not mock_get_weighting.called)
+	test("updateWeighting raises when the time API fails, so callers record a failure", raised)
+
+with mock.patch.object(media_api, 'getCurrentItems', return_value=([{"uri": "u"}], [{"uri": "f", "current": False, "seasonLengthDays": 31}])), \
+     mock.patch.object(media_api, 'requests') as mock_requests, \
+     mock.patch.object(media_api, 'getWeighting', return_value=5) as mock_get_weighting:
+	result = media_api.updateWeighting(fake_track)
+	_, kwargs = mock_get_weighting.call_args
+	test("updateWeighting passes seasonalFestivals from the time API to getWeighting", kwargs.get("seasonalFestivals") == [{"uri": "f", "current": False, "seasonLengthDays": 31}])
+
 # Restore managerurl to the original imported value
 media_api.managerurl = "http://media-manager.test"
 
-total = 20  # individual assertions across 11 test blocks
+total = 24  # individual assertions across the test blocks
 if failures > 0:
 	print(f"\033[91m{failures} failures\033[0m in {total} assertions.")
 	sys.exit(1)

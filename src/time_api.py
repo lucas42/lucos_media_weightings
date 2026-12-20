@@ -10,7 +10,9 @@ if time_api_url.endswith("/"):
 	sys.exit(1)
 
 def getCurrentItems(timeout=30):
-	"""Fetch current temporal items from lucos_time.
+	"""Fetch current temporal items and seasonal festivals from lucos_time in one call.
+
+	Returns (items, seasonalFestivals).
 
 	Raises on failure (network error, non-2xx, malformed JSON) — callers
 	should handle the exception. Previously this function swallowed errors
@@ -24,4 +26,4 @@ def getCurrentItems(timeout=30):
 	)
 	response.raise_for_status()
 	data = response.json()
-	return data.get('items', [])
+	return data.get('items', []), data.get('seasonalFestivals', [])

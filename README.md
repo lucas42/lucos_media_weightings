@@ -6,8 +6,8 @@ Updates the lucos media API with a weighting for each track to indicate how like
 
 * The rating given to the track
 * Non-music formats are less likely to be played (eg podcasts, sound effects)
-* Tracks tagged as Christmas tracks are more likely to be played in December and less likely the rest of the year
-* Tracks tagged as Halloween are more likely to be played at the end of October
+* Tracks `about` or `associatedWith` a festival that is currently in season get a large boost (`mentions` gets a smaller one)
+* Tracks `about` or `associatedWith` a festival with a known season are less likely to be played outside it, scaled by how long the season is (a 31-day season like Christmas gives ÷100; shorter seasons give less). Festivals with no known season (e.g. Easter) are never penalised
 
 ## Access log format
 

@@ -4,6 +4,9 @@ import datetime
 # Unit under test
 from logic import getWeighting, soft_cap, getTagValue, getTagUris, getTrackId
 
+XMAS = 'https://eolas.l42.eu/metadata/festival/1/'
+HALLOWEEN = 'https://eolas.l42.eu/metadata/festival/2/'
+EASTER = 'https://eolas.l42.eu/metadata/festival/10/'
 testcases = [
 	{
 		'comment': "Weightings default to 5",
@@ -90,58 +93,172 @@ testcases = [
 		'expected': 0,
 	},
 	{
-		'comment': "Christmas music is rare when not Christmas",
+		'comment': "associatedWith a current festival is boosted x100, like about",
 		'payload': {
 			'url': "http://example.com/xmas.mp3",
 			'tags': {
-				'title': [{'name': 'Christmas Time'}],
-				'artist': [{'name': 'The Darkness'}],
-				'rating': [{'name': '8.2'}],
+				'title': [{'name': 'Stay Another Day'}],
+				'rating': [{'name': '8'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}],
 			},
-			'collections': [
-				{
-					'slug': 'christmas',
-				},
-			],
+			'collections': [],
 		},
-		'datetime': "2050-09-29",
-		'expected': 0.08159,
+		'datetime': "2050-12-15",
+		'currentItems': [{'uri': XMAS, 'name': 'Christmas', 'type': 'Festival'}],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': True, 'seasonLengthDays': 31}],
+		'expected': 505.69645,
 	},
 	{
-		'comment': "Christmas music is more likely during Christmas",
+		'comment': "associatedWith Christmas in July gets the full /100 penalty",
 		'payload': {
 			'url': "http://example.com/xmas.mp3",
 			'tags': {
-				'title': [{'name': 'Christmas Time'}],
-				'artist': [{'name': 'The Darkness'}],
-				'rating': [{'name': '8.2'}],
+				'title': [{'name': 'Stay Another Day'}],
+				'rating': [{'name': '8'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}],
 			},
-			'collections': [
-				{
-					'slug': 'christmas',
-					'name': "Christmas",
-				},
-			],
+			'collections': [],
 		},
-		'datetime': "2012-12-02",
-		'expected': 78.03332,
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': False, 'seasonLengthDays': 31}],
+		'expected': 0.07960,
 	},
 	{
-		'comment': "Hallowe'en music is more likely at end of October",
+		'comment': "associated with Christmas and Hallowe'en on 30 Oct: Hallowe'en boost and no Christmas penalty",
+		'payload': {
+			'url': "http://example.com/both.mp3",
+			'tags': {
+				'title': [{'name': 'Spooky Christmas'}],
+				'rating': [{'name': '8'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}, {'name': "Hallowe'en", 'uri': HALLOWEEN}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-10-30",
+		'currentItems': [{'uri': HALLOWEEN, 'name': "Hallowe'en", 'type': 'Festival'}],
+		'seasonalFestivals': [
+			{'uri': XMAS, 'name': 'Christmas', 'current': False, 'seasonLengthDays': 31},
+			{'uri': HALLOWEEN, 'name': "Hallowe'en", 'current': True, 'seasonLengthDays': 10},
+		],
+		'expected': 505.69645,
+	},
+	{
+		'comment': "out of season for several festivals: only the largest divisor applies, never compounded",
+		'payload': {
+			'url': "http://example.com/both.mp3",
+			'tags': {
+				'title': [{'name': 'Spooky Christmas'}],
+				'rating': [{'name': '8'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}],
+				'about': [{'name': "Hallowe'en", 'uri': HALLOWEEN}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [
+			{'uri': XMAS, 'name': 'Christmas', 'current': False, 'seasonLengthDays': 31},
+			{'uri': HALLOWEEN, 'name': "Hallowe'en", 'current': False, 'seasonLengthDays': 10},
+		],
+		'expected': 0.07960,
+	},
+	{
+		'comment': "a short season gives a smaller out-of-season penalty (Hallowe'en, 10 days: /4.417)",
 		'payload': {
 			'url': "http://example.com/scary.mp3",
 			'tags': {
 				'title': [{'name': 'Monster Mash'}],
-				'rating': [{'name': '6.5'}],
+				'rating': [{'name': '8'}],
+				'about': [{'name': "Hallowe'en", 'uri': HALLOWEEN}],
 			},
-			'collections': [
-				{
-					'slug': 'halloween',
-				},
-			],
+			'collections': [],
 		},
-		'datetime': "1998-10-30",
-		'expected': 255.75507,
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [{'uri': HALLOWEEN, 'name': "Hallowe'en", 'current': False, 'seasonLengthDays': 10}],
+		'expected': 1.80202,
+	},
+	{
+		'comment': "a festival absent from seasonalFestivals (Easter) is never penalised",
+		'payload': {
+			'url': "http://example.com/easter.mp3",
+			'tags': {
+				'title': [{'name': 'Easter Parade'}],
+				'rating': [{'name': '8'}],
+				'about': [{'name': 'Easter', 'uri': EASTER}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': False, 'seasonLengthDays': 31}],
+		'expected': 7.96013,
+	},
+	{
+		'comment': "mentioning Christmas in July is never penalised",
+		'payload': {
+			'url': "http://example.com/mentions.mp3",
+			'tags': {
+				'title': [{'name': 'December, 1963'}],
+				'rating': [{'name': '8'}],
+				'mentions': [{'name': 'Christmas', 'uri': XMAS}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': False, 'seasonLengthDays': 31}],
+		'expected': 7.96013,
+	},
+	{
+		'comment': "about and associatedWith the same current festival count once (x100, not x10000)",
+		'payload': {
+			'url': "http://example.com/both-tags.mp3",
+			'tags': {
+				'title': [{'name': 'Christmas Song'}],
+				'rating': [{'name': '8'}],
+				'about': [{'name': 'Christmas', 'uri': XMAS}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-12-15",
+		'currentItems': [{'uri': XMAS, 'name': 'Christmas', 'type': 'Festival'}],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': True, 'seasonLengthDays': 31}],
+		'expected': 505.69645,
+	},
+	{
+		'comment': "associatedWith a current festival bypasses the recency penalty, like about",
+		'payload': {
+			'url': "http://example.com/recent.mp3",
+			'tags': {
+				'title': [{'name': 'Christmas Song'}],
+				'rating': [{'name': '8'}],
+				'associatedWith': [{'name': 'Christmas', 'uri': XMAS}],
+				'lastSuccessfulPlay': [{'name': '2050-12-14T12:00:00Z'}],
+			},
+			'collections': [],
+		},
+		'datetime': "2050-12-15T12:00",
+		'currentItems': [{'uri': XMAS, 'name': 'Christmas', 'type': 'Festival'}],
+		'seasonalFestivals': [{'uri': XMAS, 'name': 'Christmas', 'current': True, 'seasonLengthDays': 31}],
+		'expected': 505.69645,
+	},
+	{
+		'comment': "festival collections no longer affect weighting: christmas collection in July is not penalised",
+		'payload': {
+			'url': "http://example.com/xmas.mp3",
+			'tags': {
+				'title': [{'name': 'Christmas Time'}],
+				'rating': [{'name': '8'}],
+			},
+			'collections': [{'slug': 'christmas'}, {'slug': 'halloween'}],
+		},
+		'datetime': "2050-07-15",
+		'currentItems': [],
+		'seasonalFestivals': [],
+		'expected': 7.96013,
 	},
 	{
 		'comment': "The eurovision collection has no effect on weighting",
@@ -612,7 +729,7 @@ for case in testcases:
 	currentDateTime = datetime.datetime.fromisoformat(case['datetime']).replace(tzinfo=datetime.timezone.utc)
 
 	currentItems = case.get('currentItems', None)
-	actual = getWeighting(case['payload'], currentDateTime, currentItems = currentItems)
+	actual = getWeighting(case['payload'], currentDateTime, currentItems = currentItems, seasonalFestivals = case.get('seasonalFestivals'))
 	if (round(actual, 5) != round(case['expected'], 5)): # round to avoid irrelevant floating point nonsense
 		print("\033[91mFailed\033[0m \"" + case['comment'] + "\".  Returned \033[91m" + str(actual) + "\033[0m, expected " + str(case['expected']))
 		failures += 1

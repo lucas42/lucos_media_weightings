@@ -34,7 +34,7 @@ def _parse_rfc3339(value):
 		dt = dt.replace(tzinfo=datetime.timezone.utc)
 	return dt
 
-def getWeighting(track, currentDateTime, currentItems = None):
+def getWeighting(track, currentDateTime, currentItems = None, seasonalFestivals = None):
 	collection_slugs = list(map(lambda collection: collection['slug'], track['collections']))
 
 	weighting = 5
@@ -45,19 +45,18 @@ def getWeighting(track, currentDateTime, currentItems = None):
 		else:
 			weighting = rating
 
+	about_uris = getTagUris(track['tags'], 'about')
+	associated_uris = getTagUris(track['tags'], 'associatedWith')
+	mentions_uris = getTagUris(track['tags'], 'mentions')
+
+	# Out-of-season penalty: only for festivals with a known season that this track is about/associated
+	# with (never mentions). No penalty while any claimed festival is current; otherwise the single
+	# largest divisor applies.
+	claimed = [f for f in (seasonalFestivals or []) if f['uri'] in about_uris | associated_uris]
+	if claimed and not any(f['current'] for f in claimed):
+		weighting /= max(100 ** (f['seasonLengthDays'] / 31) for f in claimed)
+
 	multiplier = 1
-
-	isXmas = (currentDateTime.month == 12)
-	if 'christmas' in collection_slugs:
-		if isXmas:
-			multiplier *= 10
-		else:
-			weighting /= 100
-
-	isHalloween = (currentDateTime.month == 10 and currentDateTime.day > 25)
-	if 'halloween' in collection_slugs:
-		if isHalloween:
-			multiplier *= 50
 
 	is_new_track = False
 	if 'added' in track['tags']:
@@ -74,23 +73,21 @@ def getWeighting(track, currentDateTime, currentItems = None):
 		except Exception as e:
 			error(f"Invalid added tag for track {getTrackId(track)}: {raw_tag!r} ({e})")
 
-	# Apply current event multipliers based on about/mentions tags.
+	# Apply current event multipliers based on about/associatedWith/mentions tags.
 	# Also compute is_current_item for use in the recency penalty block below.
 	is_current_item = False
 	if currentItems:
-		about_uris = getTagUris(track['tags'], 'about')
-		mentions_uris = getTagUris(track['tags'], 'mentions')
 		current_uris = {item['uri'] for item in currentItems}
-		if about_uris & current_uris or mentions_uris & current_uris:
+		if (about_uris | associated_uris | mentions_uris) & current_uris:
 			is_current_item = True
 		for uri in current_uris:
-			if uri in about_uris:
+			if uri in about_uris or uri in associated_uris:
 				multiplier *= 100
 			elif uri in mentions_uris:
 				multiplier *= 20
 
 	# Recency penalty: reduce multiplier if track was recently played.
-	# Bypass if the track is about or mentions a current event (still relevant),
+	# Bypass if the track is about, associated with or mentions a current event (still relevant),
 	# or if the track itself is new (added within the last 14 days).
 	if 'lastSuccessfulPlay' in track['tags']:
 		raw_tag = getTagValue(track['tags'], 'lastSuccessfulPlay')
