@@ -80,11 +80,20 @@ def getWeighting(track, currentDateTime, currentItems = None, seasonalFestivals 
 		current_uris = {item['uri'] for item in currentItems}
 		if (about_uris | associated_uris | mentions_uris) & current_uris:
 			is_current_item = True
-		for uri in current_uris:
+		# Max within a cluster, product across clusters; a missing cluster means the item is independent.
+		best = {}
+		for item in currentItems:
+			uri = item['uri']
 			if uri in about_uris or uri in associated_uris:
-				multiplier *= 100
+				m = 100
 			elif uri in mentions_uris:
-				multiplier *= 20
+				m = 20
+			else:
+				continue
+			key = item.get('cluster', uri)
+			best[key] = max(best.get(key, 1), m)
+		for m in best.values():
+			multiplier *= m
 
 	# Recency penalty: reduce multiplier if track was recently played.
 	# Bypass if the track is about, associated with or mentions a current event (still relevant),
