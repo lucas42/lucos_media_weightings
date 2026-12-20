@@ -155,6 +155,15 @@ with mock.patch.object(server, "fetchTrack", return_value=mock_track), \
 	server._process_event({"type": "trackAdded", "url": "http://media.l42.eu/tracks/42"})
 	test("updateWeighting failure increments _processing_failures", server._processing_failures == 1)
 
+# Test 8b: a time API failure inside updateWeighting counts as a failure and is not recorded as a success
+server._processing_failures = 0
+server._last_weighting_update = 0
+with mock.patch.object(server, "fetchTrack", return_value=mock_track), \
+     mock.patch.object(server, "updateWeighting", side_effect=RuntimeError("Time API unavailable; weighting for track 42 not updated: down")):
+	server._process_event({"type": "trackAdded", "url": "http://media.l42.eu/tracks/42"})
+	test("time API failure increments _processing_failures", server._processing_failures == 1)
+	test("time API failure leaves _last_weighting_update unchanged", server._last_weighting_update == 0)
+
 # Test 9: ValueError from fetchTrack (disallowed URL) increments _processing_failures
 server._processing_failures = 0
 with mock.patch.object(server, "fetchTrack", side_effect=ValueError("URL must start with configured API")), \
@@ -266,7 +275,7 @@ with mock.patch.object(server, "debug") as mock_debug, \
 	test("/_info access log uses debug level", "/_info" in access_debug)
 	test("/_info access log does not use info level", access_info == "")
 
-total = 24  # individual assertions across 17 test blocks
+total = 26  # individual assertions across 18 test blocks
 if failures > 0:
 	print(f"\033[91m{failures} failures\033[0m in {total} assertions.")
 	sys.exit(1)

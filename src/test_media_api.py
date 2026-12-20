@@ -206,10 +206,14 @@ fake_track = {"id": 7, "weighting": 5, "tags": {}, "collections": []}
 with mock.patch.object(media_api, 'getCurrentItems', side_effect=Exception("time api down")), \
      mock.patch.object(media_api, 'requests') as mock_requests, \
      mock.patch.object(media_api, 'getWeighting') as mock_get_weighting:
-	result = media_api.updateWeighting(fake_track)
+	raised = False
+	try:
+		media_api.updateWeighting(fake_track)
+	except RuntimeError as err:
+		raised = "not updated" in str(err)
 	test("updateWeighting does not write when the time API fails", not mock_requests.put.called)
 	test("updateWeighting does not compute a weighting when the time API fails", not mock_get_weighting.called)
-	test("updateWeighting reports that it did not update", "not updated" in result)
+	test("updateWeighting raises when the time API fails, so callers record a failure", raised)
 
 with mock.patch.object(media_api, 'getCurrentItems', return_value=([{"uri": "u"}], [{"uri": "f", "current": False, "seasonLengthDays": 31}])), \
      mock.patch.object(media_api, 'requests') as mock_requests, \

@@ -110,12 +110,11 @@ def updateWeighting(track, currentItems=None, seasonalFestivals=None):
 		oldweighting = "Not set"
 	if currentItems is None:
 		# Out-of-season penalties depend on lucos_time, so without it a weighting would be wrong.
-		# Leave the stored weighting alone; the nightly run recomputes it.
+		# Raise (writing nothing) so callers record a failure; the nightly run recomputes it.
 		try:
 			currentItems, seasonalFestivals = getCurrentItems()
 		except Exception as err:
-			error(f"Time API call failed; weighting for track {getTrackId(track)} not updated: {err}")
-			return "Time API unavailable; weighting not updated"
+			raise RuntimeError(f"Time API unavailable; weighting for track {getTrackId(track)} not updated: {err}") from err
 	weighting = getWeighting(track, datetime.now(timezone.utc), currentItems=currentItems, seasonalFestivals=seasonalFestivals)
 	if (oldweighting != weighting):
 		debug(json.dumps(track, indent=2))
