@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "ff6223eb60a972392b13ff4869b9b59cef7a052a2107eb1524ad30fc2671a790"
+            "sha256": "39bcfe4b8dfea6b567c2e5abf77eac89f39239c83efca9e8aeefa42d20587da2"
         },
         "pipfile-spec": 6,
         "requires": {},
@@ -219,12 +219,12 @@
         },
         "lucos-schedule-tracker-pythonclient": {
             "hashes": [
-                "sha256:2e808088158dc17ab4050c08936de3214d1d023153b60c9c34786d14bc4c680c",
-                "sha256:baca5fe7562fd86675b8fe455a06eededae1672950a132d1e62c677f62b27fae"
+                "sha256:6a1ab1a5c4fd28b179593155d49294940be8627d24b7c1339d63a760ac7d4e86",
+                "sha256:8bc9e068d8da4b7f8ecb065c93e1a4cbd6cc89b8952181243c7687e791c2f6f8"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.8'",
-            "version": "==2.0.27"
+            "version": "==2.0.28"
         },
         "requests": {
             "hashes": [
