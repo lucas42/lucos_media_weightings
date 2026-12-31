@@ -23,6 +23,7 @@ import unittest.mock as mock
 # Set required env vars before the script's module-level code runs
 os.environ.setdefault("SYSTEM", "lucos_media_weightings")
 os.environ.setdefault("LOGANNE_ENDPOINT", "http://stub-loganne/events")
+os.environ.setdefault("KEY_LUCOS_LOGANNE", "test-key")
 os.environ.setdefault("MEDIA_API", "http://stub-media")
 os.environ.setdefault("TIME_API", "http://stub-time")
 
