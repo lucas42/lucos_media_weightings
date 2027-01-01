@@ -5,8 +5,8 @@ name = "pypi"
 
 [packages]
 requests = "*"
-lucos-schedule-tracker-pythonclient = ">=2.0.30"
+lucos-schedule-tracker-pythonclient = ">=2.0.31"
 waitress = "*"
-lucos-loganne-pythonclient = ">=2.0.28"
+lucos-loganne-pythonclient = ">=2.0.29"
 
 [dev-packages]
